@@ -81,6 +81,14 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
 .slide:first-child{background:var(--forest-dk);color:#FFFCF4}
 :root[data-theme="dark"] .slide:first-child{color:#15160f}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .slide:first-child{color:#15160f}}
+.slide.photo{position:relative;background-size:cover;background-position:center;justify-content:flex-end;color:#FFFCF4}
+.slide.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,16,0) 30%,rgba(20,16,16,.85) 100%)}
+.slide.photo>*{position:relative}
+.slide.photo .pg{margin-top:0}
+.cred{font-size:10.5px;opacity:.8}
+.sv.photo{background-size:cover;background-position:center}
+.sv.photo::before{content:"";position:absolute;inset:0;background:rgba(20,16,16,.62)}
+.sv>*{position:relative}
 .slide .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
 .slide h2{font-size:25px;line-height:1.2}
 .slide:first-child h2{font-size:30px}
@@ -201,7 +209,10 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
     $("#sv").hidden = false; document.body.style.overflow = "hidden";
     $("#svName").textContent = s.rotulo;
     $("#svBars").innerHTML = s.telas.map((_,k)=>`<i><b style="width:${k<j?100:0}%"></b></i>`).join("");
-    $("#svBody").innerHTML = `<h2>${esc(t.titulo)}</h2><p>${esc(t.texto)}</p>${t.fonte?`<div class="src">Fonte: ${esc(t.fonte)}</div>`:""}<button class="tapL" aria-label="Anterior"></button><button class="tapR" aria-label="Próximo"></button>`;
+    const si = (t.imagem && t.imagem.url) || (s.imagem && s.imagem.url);
+    $("#sv").classList.toggle("photo", !!si); $("#sv").style.backgroundImage = si ? `url('${si.replace(/'/g,"%27")}')` : "";
+    const sc = (t.imagem && t.imagem.credito) || (s.imagem && s.imagem.credito);
+    $("#svBody").innerHTML = `<h2>${esc(t.titulo)}</h2><p>${esc(t.texto)}</p>${t.fonte?`<div class="src">Fonte: ${esc(t.fonte)}</div>`:""}${si && sc?`<div class="src">Foto: ${esc(sc)}</div>`:""}<button class="tapL" aria-label="Anterior"></button><button class="tapR" aria-label="Próximo"></button>`;
     $("#svBody .tapL").onclick = prevStory; $("#svBody .tapR").onclick = nextStory;
     clearInterval(svTimer);
     const bar = $("#svBars").children[j].firstChild; let p = 0;
@@ -219,7 +230,10 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
   function postHTML(p){
     const s = readSet(); const saved = new Set(store.get("salvos", []));
     const telas = p.telas || [];
-    const slides = [`<div class="slide"><span class="k">${esc(p.editoria)}</span><h2>${esc(p.titulo)}</h2>${p.subtitulo?`<p>${esc(p.subtitulo)}</p>`:""}<span class="pg">Arraste → · ${telas.length+1} telas</span></div>`]
+    const img = p.imagem && p.imagem.url;
+    const cover = img ? ` photo" style="background-image:url('${esc(img)}')` : "";
+    const cred = img && p.imagem.credito ? `<span class="cred">Foto: ${esc(p.imagem.credito)}</span>` : "";
+    const slides = [`<div class="slide${cover}"><span class="k">${esc(p.editoria)}</span><h2>${esc(p.titulo)}</h2>${p.subtitulo?`<p>${esc(p.subtitulo)}</p>`:""}${cred}<span class="pg">Arraste → · ${telas.length+1} telas</span></div>`]
       .concat(telas.map((t,k)=>`<div class="slide">${t.titulo?`<h2>${esc(t.titulo)}</h2>`:""}<p>${esc(t.texto)}</p><span class="pg">${k+2}/${telas.length+1}</span></div>`));
     const L = p.lentes || {};
     const lens = [["profissional","No trabalho"],["pessoal","No seu bolso"],["politico","No poder"]].filter(([k])=>L[k]);
