@@ -1,0 +1,280 @@
+<title>Radar da Alana</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: feed estilo Instagram em coluna única de celular — stories no topo, posts-carrossel, lentes e "dois lados" em cada post */
+:root{
+  --bg:#FFFCF4; --surface:#FFFFFF; --soft:#F1EAD7; --line:#E3DAC2; --sand:#CFC4A8;
+  --olive:#919D71; --forest:#67754F; --forest-dk:#475038; --fg:#141010; --muted:#5f5a4c;
+  --a:#8a5a2b; --b:#3f5f7a; --ok:#4f7a3a; --bad:#a3442f;
+  --display:"Playfair Display", Georgia, "Times New Roman", serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15160f; --surface:#1d1f16; --soft:#262a1d; --line:#353a29; --sand:#5c5a48;
+  --olive:#a9b588; --forest:#b7c48f; --forest-dk:#d7e0b5; --fg:#f3efe3; --muted:#b4ae9b;
+  --a:#d9a26b; --b:#8fb4d4; --ok:#9cc483; --bad:#e08b74; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15160f; --surface:#1d1f16; --soft:#262a1d; --line:#353a29; --sand:#5c5a48;
+  --olive:#a9b588; --forest:#b7c48f; --forest-dk:#d7e0b5; --fg:#f3efe3; --muted:#b4ae9b;
+  --a:#d9a26b; --b:#8fb4d4; --ok:#9cc483; --bad:#e08b74; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.app{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--forest);outline-offset:2px;border-radius:6px}
+a{color:var(--forest)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+
+/* topo */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 10px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-size:24px;font-weight:700;font-style:italic;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-style:normal;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ring{width:34px;height:34px}
+.ring circle{fill:none;stroke-width:4}
+.ring .t{stroke:var(--soft)} .ring .v{stroke:var(--forest);stroke-linecap:round;transition:stroke-dashoffset .4s}
+
+/* edições */
+.eds{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.eds::-webkit-scrollbar{display:none}
+.ed{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ed[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* stories */
+.stories{display:flex;gap:14px;overflow-x:auto;padding-block:6px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:0 0 auto;width:70px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;text-align:center;line-height:1.25}
+.st .ava{width:66px;height:66px;border-radius:50%;padding:3px;background:conic-gradient(var(--forest),var(--olive),var(--sand),var(--forest))}
+.st.seen .ava{background:var(--line)}
+.st .ava span{display:flex;width:100%;height:100%;border-radius:50%;background:var(--soft);border:3px solid var(--bg);align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:20px;color:var(--forest-dk)}
+
+/* abertura */
+.hello{padding:16px 0 18px;border-top:1px solid var(--line)}
+.hello .date{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hello h1{font-size:28px;line-height:1.15;margin-top:4px}
+.hello p{margin:8px 0 0;color:var(--muted)}
+
+/* indicadores */
+.ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.tk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tk .n{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tk .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.tk .d{font-size:12px;color:var(--muted)}
+.tk .d.up{color:var(--bad)} .tk .d.down{color:var(--ok)} .tk .d.flat{color:var(--muted)}
+.tk .src{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+/* post */
+.post{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.ph .ic{width:34px;height:34px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;color:var(--forest-dk);flex:0 0 auto}
+.ph .who{flex:1;min-width:0}
+.ph .who b{display:block;font-size:13.5px}
+.ph .who span{font-size:12px;color:var(--muted)}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--forest-dk);font-weight:600}
+.done-pill{background:var(--forest);color:var(--bg)}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/5;max-width:100%;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;gap:12px;background:var(--soft);min-width:0}
+.slide:first-child{background:var(--forest-dk);color:#FFFCF4}
+:root[data-theme="dark"] .slide:first-child{color:#15160f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .slide:first-child{color:#15160f}}
+.slide .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.slide h2{font-size:25px;line-height:1.2}
+.slide:first-child h2{font-size:30px}
+.slide p{margin:0;font-size:15.5px;white-space:pre-line}
+.slide .pg{margin-top:auto;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+.dots{display:flex;justify-content:center;gap:5px;padding:10px 0 2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--forest)}
+.pb{padding:6px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.lens{display:flex;gap:6px;flex-wrap:wrap}
+.lens button{font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.lens button[aria-pressed="true"]{border-color:var(--forest);color:var(--forest-dk);background:var(--soft);font-weight:600}
+.lensbox{font-size:14.5px;margin:0}
+.sides{display:grid;grid-template-columns:1fr;gap:8px}
+.side{border-radius:10px;padding:10px 12px;font-size:14px;border:1px solid var(--line)}
+.side b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.side.a b{color:var(--a)} .side.b b{color:var(--b)}
+.sideh{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.srcs{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.acts{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.acts button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.acts button[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--bg)}
+
+/* blocos finais */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+.box h3{font-size:20px}
+.box .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.box p{margin:0}
+.opt{display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px}
+.opt.right{border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.agenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.agenda li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:14px}
+.agenda b{font-variant-numeric:tabular-nums;color:var(--forest-dk)}
+.empty{padding:40px 8px;text-align:center;color:var(--muted)}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding-top:8px}
+
+/* visualizador de stories */
+.sv{position:fixed;inset:0;z-index:50;background:#141010;color:#FFFCF4;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
+.sv .bars{display:flex;gap:4px;max-width:520px;width:100%;margin:0 auto}
+.sv .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,252,244,.3);overflow:hidden}
+.sv .bars i b{display:block;height:100%;width:0;background:#FFFCF4}
+.sv .hd{display:flex;justify-content:space-between;align-items:center;max-width:520px;width:100%;margin:10px auto 0;font-weight:600}
+.sv .x{font-size:26px;line-height:1;padding:4px 8px;color:#FFFCF4}
+.sv .bd{flex:1;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+.sv h2{font-size:30px;line-height:1.15;color:#FFFCF4}
+.sv p{font-size:17px;margin:0;white-space:pre-line;color:#F1EAD7}
+.sv .src{font-size:12px;color:#CFC4A8}
+.sv .tapL,.sv .tapR{position:absolute;top:0;bottom:0;width:40%}
+.sv .tapL{left:0} .sv .tapR{right:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">Radar da Alana<small>Economia · Política · Seu bolso</small></div>
+    <div class="prog" aria-live="polite">
+      <span id="progTxt">0 de 0 lidos</span>
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15"/><circle class="v" id="ringV" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg>
+    </div>
+  </header>
+  <nav class="eds" id="eds" aria-label="Edições anteriores"></nav>
+  <div class="stories" id="stories" aria-label="Stories do dia"></div>
+  <main id="main">
+    <div class="empty" id="empty">
+      <h2 style="font-size:22px">Sua edição está chegando</h2>
+      <p>Todo dia, às 6h, uma nova edição aparece aqui: stories rápidos, os posts do dia com os dois lados de cada debate, o termo do dia e um quiz.</p>
+    </div>
+  </main>
+  <p class="foot">Conteúdo educativo e apartidário. Números com fonte e data; confira antes de usar com clientes.</p>
+</div>
+
+<div class="sv" id="sv" hidden role="dialog" aria-modal="true" aria-label="Story">
+  <div class="bars" id="svBars"></div>
+  <div class="hd"><span id="svName"></span><button class="x" id="svClose" aria-label="Fechar">×</button></div>
+  <div class="bd" id="svBody"></div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+  };
+  let editions = [], cur = null;
+  const fmtDate = iso => { const [y,m,d] = iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) };
+  const short = iso => { const [y,m,d] = iso.split("-"); return d+"/"+m };
+  const initial = s => (s||"?").trim().charAt(0).toUpperCase();
+
+  function readSet(){ return new Set(store.get("lidos:"+cur.data, [])) }
+  function setRead(id, on){ const s = readSet(); on ? s.add(id) : s.delete(id); store.set("lidos:"+cur.data, [...s]); progress() }
+  function progress(){
+    const posts = cur?.posts || []; const s = readSet();
+    const n = posts.filter(p => s.has(p.id)).length;
+    const mins = posts.filter(p => s.has(p.id)).reduce((a,p)=>a+(p.minutos||0),0);
+    $("#progTxt").textContent = posts.length ? `${n} de ${posts.length} lidos · ${mins}/${cur.minutos||35} min` : "";
+    $("#ringV").setAttribute("stroke-dashoffset", String(94.2 * (1 - (posts.length ? n/posts.length : 0))));
+  }
+
+  function renderEds(){
+    $("#eds").innerHTML = editions.map(e => `<button class="ed" aria-pressed="${e.data===cur.data}" data-d="${esc(e.data)}">${e.data===editions[0].data?"Hoje · ":""}${short(e.data)}</button>`).join("");
+    $("#eds").querySelectorAll(".ed").forEach(b => b.onclick = () => { cur = editions.find(e => e.data === b.dataset.d); render(); window.scrollTo({top:0}) });
+  }
+
+  function renderStories(){
+    const seen = new Set(store.get("stories:"+cur.data, []));
+    $("#stories").innerHTML = (cur.stories||[]).map((s,i) => `<button class="st ${seen.has(s.id)?"seen":""}" data-i="${i}"><span class="ava"><span>${esc(s.emoji || initial(s.rotulo))}</span></span>${esc(s.rotulo)}</button>`).join("");
+    $("#stories").querySelectorAll(".st").forEach(b => b.onclick = () => openStory(+b.dataset.i, 0));
+  }
+
+  let svTimer = null, svI = 0, svJ = 0;
+  function openStory(i, j){
+    const list = cur.stories || []; if (!list[i]) return closeStory();
+    svI = i; svJ = j; const s = list[i]; const t = s.telas[j];
+    const seen = new Set(store.get("stories:"+cur.data, [])); seen.add(s.id); store.set("stories:"+cur.data, [...seen]);
+    $("#sv").hidden = false; document.body.style.overflow = "hidden";
+    $("#svName").textContent = s.rotulo;
+    $("#svBars").innerHTML = s.telas.map((_,k)=>`<i><b style="width:${k<j?100:0}%"></b></i>`).join("");
+    $("#svBody").innerHTML = `<h2>${esc(t.titulo)}</h2><p>${esc(t.texto)}</p>${t.fonte?`<div class="src">Fonte: ${esc(t.fonte)}</div>`:""}<button class="tapL" aria-label="Anterior"></button><button class="tapR" aria-label="Próximo"></button>`;
+    $("#svBody .tapL").onclick = prevStory; $("#svBody .tapR").onclick = nextStory;
+    clearInterval(svTimer);
+    const bar = $("#svBars").children[j].firstChild; let p = 0;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dur = Math.max(6000, (t.texto||"").length * 55);
+    svTimer = setInterval(() => { p += 100/(dur/100); bar.style.width = Math.min(p,100)+"%"; if (p >= 100) nextStory() }, reduce ? 1e9 : 100);
+    if (reduce) bar.style.width = "100%";
+  }
+  function nextStory(){ const s = cur.stories[svI]; if (svJ+1 < s.telas.length) openStory(svI, svJ+1); else if (svI+1 < cur.stories.length) openStory(svI+1, 0); else closeStory() }
+  function prevStory(){ if (svJ > 0) openStory(svI, svJ-1); else if (svI > 0) openStory(svI-1, 0); else openStory(svI, 0) }
+  function closeStory(){ clearInterval(svTimer); $("#sv").hidden = true; document.body.style.overflow = ""; renderStories() }
+  $("#svClose").onclick = closeStory;
+  document.addEventListener("keydown", e => { if ($("#sv").hidden) return; if (e.key==="Escape") closeStory(); if (e.key==="ArrowRight") nextStory(); if (e.key==="ArrowLeft") prevStory() });
+
+  function postHTML(p){
+    const s = readSet(); const saved = new Set(store.get("salvos", []));
+    const telas = p.telas || [];
+    const slides = [`<div class="slide"><span class="k">${esc(p.editoria)}</span><h2>${esc(p.titulo)}</h2>${p.subtitulo?`<p>${esc(p.subtitulo)}</p>`:""}<span class="pg">Arraste → · ${telas.length+1} telas</span></div>`]
+      .concat(telas.map((t,k)=>`<div class="slide">${t.titulo?`<h2>${esc(t.titulo)}</h2>`:""}<p>${esc(t.texto)}</p><span class="pg">${k+2}/${telas.length+1}</span></div>`));
+    const L = p.lentes || {};
+    const lens = [["profissional","No trabalho"],["pessoal","No seu bolso"],["politico","No poder"]].filter(([k])=>L[k]);
+    return `<article class="post" id="p-${esc(p.id)}">
+      <div class="ph"><span class="ic">${esc(initial(p.editoria))}</span><div class="who"><b>${esc(p.editoria)}</b><span>${p.minutos||3} min de leitura</span></div>${s.has(p.id)?'<span class="tag done-pill">Lido</span>':`<span class="tag">${esc(p.selo||"Novo")}</span>`}</div>
+      <div class="car" data-car>${slides.join("")}</div>
+      <div class="dots">${slides.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>
+      <div class="pb">
+        ${lens.length?`<div class="lens" role="group" aria-label="Por que importa">${lens.map(([k,l],i)=>`<button aria-pressed="${i===0}" data-l="${k}">${l}</button>`).join("")}</div><p class="lensbox">${esc(L[lens[0][0]])}</p>`:""}
+        ${p.lados?`<div class="sideh">Os dois lados do debate</div><div class="sides"><div class="side a"><b>${esc(p.lados.a.rotulo)}</b>${esc(p.lados.a.texto)}</div><div class="side b"><b>${esc(p.lados.b.rotulo)}</b>${esc(p.lados.b.texto)}</div></div>`:""}
+        ${(p.fontes||[]).length?`<div class="srcs">Fontes: ${p.fontes.map(f=>f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`:esc(f.nome)).join(" · ")}</div>`:""}
+        <div class="acts"><button data-act="lido" aria-pressed="${s.has(p.id)}">${s.has(p.id)?"✓ Lido":"Marcar como lido"}</button><button data-act="salvar" aria-pressed="${saved.has(cur.data+"/"+p.id)}">${saved.has(cur.data+"/"+p.id)?"Salvo":"Salvar"}</button></div>
+      </div></article>`;
+  }
+
+  function wirePost(el, p){
+    const car = el.querySelector("[data-car]"), dots = el.querySelectorAll(".dots i");
+    car.addEventListener("scroll", () => { const k = Math.round(car.scrollLeft / car.clientWidth); dots.forEach((d,i)=>d.classList.toggle("on", i===k)) }, {passive:true});
+    el.querySelectorAll(".lens button").forEach(b => b.onclick = () => { el.querySelectorAll(".lens button").forEach(x=>x.setAttribute("aria-pressed", x===b)); el.querySelector(".lensbox").textContent = p.lentes[b.dataset.l] });
+    el.querySelector('[data-act="lido"]').onclick = () => { setRead(p.id, !readSet().has(p.id)); const n = document.createElement("div"); n.innerHTML = postHTML(p); const fresh = n.firstElementChild; el.replaceWith(fresh); wirePost(fresh, p) };
+    el.querySelector('[data-act="salvar"]').onclick = e => { const key = cur.data+"/"+p.id; const sv = new Set(store.get("salvos", [])); sv.has(key) ? sv.delete(key) : sv.add(key); store.set("salvos",[...sv]); e.currentTarget.setAttribute("aria-pressed", sv.has(key)); e.currentTarget.textContent = sv.has(key) ? "Salvo" : "Salvar" };
+  }
+
+  function render(){
+    renderEds(); renderStories();
+    const e = cur; const m = $("#main");
+    let h = `<section class="hello"><div class="date">${esc(fmtDate(e.data))} · ${e.minutos||35} min</div><h1>${esc(e.titulo)}</h1>${e.abertura?`<p>${esc(e.abertura)}</p>`:""}</section>`;
+    if ((e.indicadores||[]).length) h += `<section class="ticks" aria-label="Indicadores">${e.indicadores.map(t=>`<div class="tk"><div class="n">${esc(t.nome)}</div><div class="v">${esc(t.valor)}</div><div class="d ${esc(t.direcao||"flat")}">${esc(t.variacao||"")}</div><div class="src">${esc(t.fonte||"")}</div></div>`).join("")}</section>`;
+    h += `<div id="feed"></div>`;
+    if (e.acao_do_dia) h += `<section class="box"><span class="k">Faz isso hoje</span><h3>${esc(e.acao_do_dia.titulo)}</h3><p>${esc(e.acao_do_dia.texto)}</p></section>`;
+    if (e.glossario) h += `<section class="box"><span class="k">Termo do dia</span><h3>${esc(e.glossario.termo)}</h3><p>${esc(e.glossario.definicao)}</p>${e.glossario.frase?`<p><i>Para usar com cliente:</i> “${esc(e.glossario.frase)}”</p>`:""}</section>`;
+    if (e.quiz) h += `<section class="box" id="quiz"><span class="k">Quiz do dia</span><h3>${esc(e.quiz.pergunta)}</h3>${e.quiz.opcoes.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}<p id="qx" hidden>${esc(e.quiz.explicacao)}</p></section>`;
+    if (e.fora_da_bolha) h += `<section class="box"><span class="k">Fora da bolha</span><h3>${esc(e.fora_da_bolha.titulo)}</h3><p style="white-space:pre-line">${esc(e.fora_da_bolha.texto)}</p></section>`;
+    if ((e.agenda||[]).length) h += `<section class="box"><span class="k">Fique de olho</span><h3>Agenda dos próximos dias</h3><ul class="agenda">${e.agenda.map(a=>`<li><b>${esc(a.data)}</b><span>${esc(a.evento)}</span></li>`).join("")}</ul></section>`;
+    m.innerHTML = h;
+    const feed = $("#feed");
+    (e.posts||[]).forEach(p => { const w = document.createElement("div"); w.innerHTML = postHTML(p); const el = w.firstElementChild; feed.appendChild(el); wirePost(el, p) });
+    const q = $("#quiz"); if (q) q.querySelectorAll(".opt").forEach(b => b.onclick = () => { q.querySelectorAll(".opt").forEach((x,i)=>{ x.disabled = true; if (i===e.quiz.correta) x.classList.add("right"); else if (x===b) x.classList.add("wrong") }); $("#qx").hidden = false });
+    progress();
+  }
+
+  async function boot(){
+    const timer = setTimeout(() => { if (!cur) $("#empty").innerHTML = '<h2 style="font-size:22px">Não consegui carregar</h2><p>Abra o Radar pelo claude.ai com sua conta conectada para ver as edições.</p>' }, 10000);
+    const db = await (window.claude?.use ? window.claude.use("db") : null);
+    if (!db) { clearTimeout(timer); $("#empty").innerHTML = '<h2 style="font-size:22px">Entre na sua conta</h2><p>As edições ficam guardadas na sua conta do claude.ai. Abra este link conectada para ler.</p>'; return }
+    db.collection("edicoes").orderBy("data","desc").limit(30).onSnapshot(snap => {
+      clearTimeout(timer);
+      const list = (snap.docs || snap).map(d => typeof d.data === "function" ? d.data() : (d.data ?? d)).filter(x => x && x.data && x.posts);
+      if (!list.length) return;
+      const keep = cur?.data;
+      editions = list;
+      cur = editions.find(x => x.data === keep) || editions[0];
+      render();
+    }, () => { clearTimeout(timer); $("#empty").innerHTML = '<h2 style="font-size:22px">Não consegui carregar</h2><p>Recarregue a página em instantes.</p>' });
+  }
+  boot();
+})();
+</script>
